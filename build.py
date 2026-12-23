@@ -73,6 +73,27 @@ def preview_rows(raw, fields):
     return rows
 
 
+def tour_data(raw, validation, final):
+    """Extract one synthetic example and aggregate metrics for the lightweight tour."""
+    payload = json.loads(raw)
+    def unpack(value, kind):
+        return memoryview(gzip.decompress(base64.b64decode(value))).cast(kind)
+    ids = unpack(payload["ids"], "I")
+    idx = ids.tolist().index(843402)
+    if unpack(payload["labels"], "B")[idx] != 0:
+        raise ValueError("Tour case should be a legitimate application")
+    cases = {}
+    for name, model in payload["models"].items():
+        terms = unpack(model["terms"], "f")[idx::len(ids)]
+        top = sorted(zip(validation["features"], terms), key=lambda p: -abs(p[1]))[:3]
+        cases[name] = dict(score=unpack(model["scores"], "d")[idx],
+                           rank=unpack(model["order"], "I").tolist().index(idx) + 1,
+                           terms=top)
+    curve = validation["models"]["lightgbm"]["curve"]
+    return dict(cases=cases, validation=[curve["100"], curve["200"]],
+                test=final["models"], n=len(ids))
+
+
 def main():
     db = example()
     months = {}
@@ -119,6 +140,10 @@ def main():
                 path.write_bytes(raw[len(raw)*j//5:len(raw)*(j+1)//5])
                 shutil.copyfile(path, site/path.name)
             (site / "index.html").write_text(page.replace("/*PAYLOAD*/", ""), encoding="utf8")
+            tour = (ROOT / "tour.html.in").read_text(encoding="utf8")
+            data = json.dumps(tour_data(raw, json.loads(report), final), allow_nan=False)
+            (site / "tour.html").write_text(tour.replace("/*DATA*/", data.replace("<", "\\u003c")), encoding="utf8")
+            shutil.copyfile(ROOT / "inter.woff2", site / "inter.woff2")
             for name in ("Inter-LICENSE.txt","example.html"):
                 shutil.copyfile(ROOT/name, site/name)
         page = page.replace("/*PAYLOAD*/", raw.decode().replace("<", "\\u003c"))

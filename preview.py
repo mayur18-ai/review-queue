@@ -5,7 +5,8 @@ from shutil import copyfileobj
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent
-PUBLIC = {"/index.html", "/comparison.html", "/example.html", "/results/validation.json"}
+PUBLIC = {"/index.html", "/comparison.html", "/example.html", "/results/validation.json",
+          "/tour.html", "/inter.woff2"}
 
 
 class Dashboard(BaseHTTPRequestHandler):
@@ -22,12 +23,13 @@ class Dashboard(BaseHTTPRequestHandler):
         if route not in PUBLIC:
             self.send_error(404)
             return
-        asset = ROOT / route[1:]
+        asset = ROOT / route[1:] if route != "/tour.html" else ROOT / "dist/tour.html"
         if not asset.is_file():
             self.send_error(404)
             return
         self.send_response(200)
-        self.send_header("Content-Type", ("application/json" if route.endswith(".json") else "text/html") + "; charset=utf-8")
+        mime = {".json": "application/json; charset=utf-8", ".woff2": "font/woff2"}
+        self.send_header("Content-Type", mime.get(asset.suffix, "text/html; charset=utf-8"))
         self.send_header("Content-Length", str(asset.stat().st_size))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")

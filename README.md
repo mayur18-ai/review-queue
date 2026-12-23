@@ -1,8 +1,10 @@
 # Review Queue
 
-**[Open the live dashboard](https://mayur18-ai.github.io/review-queue/)** · [Explain a case](https://mayur18-ai.github.io/review-queue/#cases/843402) · [Final test](https://mayur18-ai.github.io/review-queue/#models) · [Age-group audit](https://mayur18-ai.github.io/review-queue/#audit)
+**[Take the one-minute tour](https://mayur18-ai.github.io/review-queue/tour.html)** · [Open the dashboard](https://mayur18-ai.github.io/review-queue/) · [Final test](https://mayur18-ai.github.io/review-queue/#models) · [Age-group audit](https://mayur18-ai.github.io/review-queue/#audit)
 
 How much bank application fraud can a team catch if it can review only 1% of applications? This project compares logistic regression with LightGBM on synthetic BAF data. Adjust the review budget, inspect false alarms and check which groups had higher error rates.
+
+Start with [case #843402](https://mayur18-ai.github.io/review-queue/tour.html#case). LightGBM ranked it first and logistic regression ranked it 24th. Both sent a legitimate application for review. Switch models to compare their explanations or [inspect all 24 features](https://mayur18-ai.github.io/review-queue/#cases/843402).
 
 ## Final test on month 7
 
@@ -20,6 +22,8 @@ LightGBM caught **23 additional cases** with the same workload. Most fraud still
 The [audit](results/holdout.json) applies a single global queue per model. Age is used only after ranking. Among legitimate applications, LightGBM flagged 58 of 23,784 under 30 (0.24%) and 200 of 11,839 aged 50–69 (1.69%). The 70+ estimate is 8 of 410 (1.95%, 95% Wilson interval 0.99%–3.80%). The dashboard suppresses recall below 50 positives and false positive rates below 100 negatives. Intervals are descriptive, without correction for multiple comparisons. Differences can reflect many factors, including synthetic data generation. They do not establish cause or discrimination.
 
 ## Run the dashboard
+
+The static build includes a [local walkthrough](http://127.0.0.1:8766/tour.html) with one example extracted from the verified snapshot. It uses the same saved metrics as the dashboard.
 
 Use Python 3.13 from a fresh checkout. Run `python build.py --static` and then `python preview.py`. Open [localhost](http://127.0.0.1:8766/). This path needs only the standard library. Alternatively open the generated index.html offline. The hosted overview loads a small summary first. The case explorer fetches five chunks totaling about 25 MB only when opened. The [snapshot](snapshot) contains derived synthetic inputs and model explanations, with no month 7 case data.
 

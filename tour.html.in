@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Queue · A one-minute tour by Mayur Patil</title>
+<meta name="description" content="What happens when a fraud team can review just 1% of applications? Explore a false alarm, compare two models and audit error rates on synthetic data.">
+<style>
+@font-face{font-family:Inter;src:url(inter.woff2) format("woff2");font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#152339;--muted:#50617a;--violet:#5943cf;--mint:#8cf1d4;--line:#dfe4ef}
+body{margin:0;background:#f5f7fc;color:var(--ink);font:16px/1.55 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
+a{color:var(--violet);text-underline-offset:4px}
+button,a{touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent}
+:focus-visible{outline:3px solid #fc9631;outline-offset:4px}
+.wrap{width:min(1100px,92%);margin:auto}
+header{background:var(--ink);color:white}
+header .wrap,.brand,nav,footer,.split,.group,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .wrap{height:74px}
+.brand{font-size:20px;font-weight:730;letter-spacing:-.8px}
+header a{color:white;text-decoration:none;font-size:14px}
+.brand svg{flex-shrink:0}
+main{padding:clamp(24px,5vh,60px) 0}
+.kicker{font-size:12px;font-weight:720;letter-spacing:1.45px;text-transform:uppercase;color:var(--violet)}
+.sub,footer,.note{font-size:14px;color:var(--muted)}
+nav{margin:22px 0 17px}
+nav a{padding:12px 0;flex:1;color:var(--muted);border-top:4px solid #d9deea;font-weight:610;text-decoration:none;font-size:15px}
+nav a[aria-current]{color:var(--violet);border-color:currentColor}
+nav span{margin-right:9px;font-size:12px}
+article{background:white;border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3.3vw,42px);display:grid;grid-template-columns:.93fr 1.07fr;gap:5%;box-shadow:0 10px 36px #16255207;align-items:center}
+h1{font-size:clamp(35px,3.5vw,46px);line-height:1.09;letter-spacing:-1.8px;margin:15px 0 18px;text-wrap:balance}
+h1:focus{outline:none}
+p{margin:0 0 14px;color:#40516d}
+.copy a{font-size:14px;font-weight:680;display:inline-block;margin-top:5px}
+.panel{background:#182640;color:white;border-radius:18px;padding:clamp(19px,2.4vw,31px);min-height:365px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.panel .sub,.panel .note{color:#c0cce1}
+.panel .kicker{color:var(--mint);letter-spacing:1px}
+.panel strong{display:block;font-size:clamp(30px,3vw,42px);letter-spacing:-1px;line-height:1.22}
+.split{flex-wrap:wrap}
+.group{padding:4px;border-radius:10px;background:#0e1b31;gap:2px}
+.group button{flex:1;font-size:14px;font-weight:640;color:#d9e2fa;border-radius:7px;padding:8px 5px}
+.group button[aria-pressed=true]{color:var(--ink);background:var(--mint)}
+.meter{height:12px;border-radius:4px;background:#394865;overflow:hidden;display:flex;margin:8px 0}
+.meter i{background:var(--mint);display:block}
+.meter i.alt{background:#b4acff}
+.row{font-size:14px;margin:9px 0}
+.row b{color:var(--mint)}
+.note{line-height:1.5;font-size:13px}
+.whisker{position:relative;height:3px;margin:10px 0 15px;background:#394865}
+.whisker i,.whisker b{position:absolute;height:3px;background:#b4acff}
+.whisker b{background:var(--mint);width:11px;height:11px;top:-4px;border-radius:50%;transform:translateX(-50%)}
+.controls{padding-top:26px}
+.controls a{padding:12px 19px;border:1px solid #cdd4e1;border-radius:11px;text-decoration:none;font-size:15px;color:var(--ink);font-weight:650}
+.controls .next{background:var(--violet);border-color:var(--violet);color:white;margin-left:auto}
+.controls .next:hover{background:#4633b6}
+footer{margin-top:32px;border-top:1px solid var(--line);padding-top:17px;flex-wrap:wrap}
+footer a{font-size:14px;font-weight:610}
+@media(max-width:820px){
+ article{grid-template-columns:1fr;gap:22px}
+ .panel{min-height:auto}
+ .wrap{max-width:620px}
+ nav a{font-size:13px}nav span{display:block}
+ h1{font-size:33px}header .wrap{height:65px}
+ .brand{font-size:17px;gap:7px}
+ .split .sub{font-size:13px}
+ .controls a{font-size:14px;padding:11px 13px}
+ header a{font-size:13px}
+}
+@media(max-width:470px){
+ .intro{display:block}.intro .sub{margin-top:4px}
+ nav{gap:7px;margin:16px 0 8px}nav a{font-size:12px}
+ .row{font-size:13px}.group button{font-size:13px}
+ article{padding:19px;border-radius:17px}
+ .panel{padding:16px;gap:15px}
+ .wrap{width:93%}body{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#85efd3"/><path d="M8 10h18M8 17h13M8 24h8" stroke="#152339" stroke-width="3.4" stroke-linecap="round"/></svg>Review Queue</div><a href="./">Open dashboard ↗</a></div></header>
+<main class="wrap">
+<div class="split intro"><div class="kicker">One-minute tour · Mayur Patil</div><div class="sub">Synthetic bank applications · BAF Base v2</div></div>
+<nav aria-label="Tour chapters"></nav>
+<article>
+<div class="copy"><div id="period" class="kicker"></div><h1 tabindex="-1"></h1><div id="story"></div><a id="detail" target="_blank" rel="noopener"></a></div>
+<section class="panel" aria-label="Interactive results"><div id="chartTitle" class="kicker"></div><div class="group" role="group"></div><div id="chart" aria-live="polite"></div><div class="note" id="note"></div></section>
+</article>
+<div class="controls"><a id="back"></a><a class="next" id="next"></a></div>
+<footer><span>Built with Python, DuckDB and LightGBM</span><a href="https://github.com/mayur18-ai/review-queue">View code and methods ↗</a></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const num=x=>x.toLocaleString('en-US');
+const pct=x=>(100*x).toFixed(2)+'%';
+const labels=['Capacity','A mistake','Models','Fairness'];
+const routes=['budget','case','test','audit'];
+const tree=data.test.lightgbm, base=data.test.logistic;
+const [one,two]=data.validation;
+const link=(id,href,title)=>{el(id).href=href;el(id).textContent=title};
+const metric=(value,label)=>'<div><strong>'+value+'</strong><div class="sub">'+label+'</div></div>';
+const row=(label,value,share,alt=false)=>'<div class="row"><div class="split"><span>'+label+'</span><b>'+value+'</b></div><div class="meter"><i class="'+(alt?'alt':'')+'" style="width:'+100*share+'%"></i></div></div>';
+const chapters=[
+ {
+  title:'What if we can review only 1%?',
+  story:'I trained two models to rank bank applications by fraud risk. A review team can check only a fraction of the list, so where should it stop?\nTry 2%. LightGBM catches '+num(two.tp-one.tp)+' more fraud cases, but reviewers also have to check '+num(two.fp-one.fp)+' more legitimate applications.',
+  detail:['#overview','Explore all review budgets'], chart:'LightGBM · Review capacity', choices:['1%','2%'],
+  render(i){
+   const d=data.validation[i];
+   el('chart').innerHTML=metric(num(d.k),'reviews out of '+num(data.n)+' applications')+'<div class="meter" style="height:28px;margin:22px 0 14px"><i style="width:'+d.precision*100+'%"></i><i class="alt" style="flex:1"></i></div><div class="split"><span style="color:var(--mint)">'+d.tp+' caught</span><span style="color:#ccc6ff">'+num(d.fp)+' false alarms</span></div>';
+   el('note').textContent='Of the applications sent for review, '+pct(d.precision)+' were fraudulent. The model missed '+num(d.fn)+' fraud cases.';
+  }
+ },
+ {
+  title:'The riskiest case was legitimate.',
+  story:'LightGBM put application #843402 first in the queue. I used TreeSHAP to trace which inputs pushed its score up. Housing status had the largest effect.\nSwitch models to see how far the same case moves. Both flagged it for review. The explanation tells us why the model scored it highly, but it can’t prove fraud.',
+  detail:['#cases/843402','Inspect all 24 features'],chart:'Case #843402 · False alarm',choices:['LightGBM','Logistic regression'],
+  render(i){
+   const d=data.cases[i?'logistic':'lightgbm'];
+   const names={housing_status:'Housing status',device_os:'Device OS',date_of_birth_distinct_emails_4w:'Emails per birth date'};
+   el('chart').innerHTML='<div class="split">'+metric(pct(d.score),'predicted risk')+metric('#'+num(d.rank),'queue rank')+'</div>'+d.terms.map(([field,v])=>row(names[field]||field.replaceAll('_',' '),(v>=0?'+':'')+v.toFixed(3),Math.abs(v)/2)).join('');
+   el('note').textContent='Three largest '+(i?'linear':'TreeSHAP')+' contributions, in log-odds. Larger positive values raise the risk score.';
+  }
+ },
+ {
+  title:(tree.tp-base.tp)+' more cases caught in the same '+num(tree.k)+' reviews.',
+  story:'I fixed the review budget at 1% before testing on a later month. Both models ranked the same '+num(tree.n)+' new applications. LightGBM caught '+tree.tp+' fraud cases and logistic regression caught '+base.tp+'.\nThe biggest limitation is what fell outside the queue. LightGBM still missed '+num(tree.fn)+' of '+num(tree.positives)+' fraud cases.',
+  detail:['#models','Compare the test results'],chart:'Final test · Equal workload',choices:['Fraud caught','False alarms'],
+  render(i){
+   const field=i?'fp':'tp',max=i?tree.k:tree.positives;
+   el('chart').innerHTML=row('LightGBM',tree[field],tree[field]/max)+row('Logistic regression',base[field],base[field]/max,true);
+   el('note').textContent=i?'Of '+num(tree.k)+' reviews per model, LightGBM sent '+(base.fp-tree.fp)+' fewer legitimate applications for review.':'Of '+num(max)+' fraud cases, LightGBM found '+pct(tree.recall[0])+' and logistic regression found '+pct(base.recall[0])+'.';
+  }
+ },
+ {
+  title:'Who got flagged by mistake?',
+  story:'I excluded age from both models, then checked false alarms by age group. LightGBM flagged '+pct(tree.groups[2].fpr[0])+' of legitimate applications from ages 50–69, compared with '+pct(tree.groups[0].fpr[0])+' for people under 30.\nThese synthetic results show a gap. I’d investigate which features contribute to it and test whether the pattern repeats in another month.',
+  detail:['#audit','Inspect the full audit'],chart:'False positive rate by age',choices:['LightGBM','Logistic regression'],
+  render(i){
+   const groups=(i?base:tree).groups;
+   el('chart').innerHTML=groups.map(g=>{
+    const [rate,low,high]=g.fpr;
+    return '<div class="row"><div class="split"><span>'+g.band+'</span><b>'+pct(rate)+'</b></div><div class="whisker" aria-label="95% interval from '+pct(low)+' to '+pct(high)+'"><i style="left:'+low*2000+'%;width:'+(high-low)*2000+'%"></i><b style="left:'+rate*2000+'%"></b></div></div>';
+   }).join('')+'<div class="split note"><span>0%</span><span>95% Wilson intervals</span><span>5%</span></div>';
+   el('note').textContent='Only '+num(groups[3].negatives)+' legitimate applications were in the 70+ group. Its estimate is less precise.';
+  }
+ }
+];
+function show(){
+ const index=Math.max(0,routes.indexOf(location.hash.slice(1))), c=chapters[index];
+ document.querySelector('nav').innerHTML=labels.map((label,j)=>'<a href="#'+routes[j]+'" '+(j===index?'aria-current="step"':'')+'><span>0'+(j+1)+'</span>'+label+'</a>').join('');
+ el('period').textContent=index<2?'Month 6 · Validation':'Month 7 · Held-out test';
+ document.querySelector('h1').textContent=c.title;
+ el('story').innerHTML=c.story.split('\n').map(t=>'<p>'+t+'</p>').join('');
+ link('detail','./'+c.detail[0],c.detail[1]+' ↗');
+ el('chartTitle').textContent=c.chart;
+ const group=document.querySelector('.group');
+ group.setAttribute('aria-label',c.chart);
+ group.replaceChildren();
+ function select(j){
+  Array.from(group.children).forEach((button,k)=>button.setAttribute('aria-pressed',String(j===k)));
+  c.render(j);
+ }
+ c.choices.forEach((name,j)=>{
+  const button=document.createElement('button');
+  button.textContent=name;button.onclick=()=>select(j);group.append(button);
+ });
+ select(0);
+ link('back',index?'#'+routes[index-1]:'https://github.com/mayur18-ai/review-queue',index?'← Back':'Source code ↗');
+ link('next',index===3?'./':'#'+routes[index+1],['Inspect a case →','Compare models →','Check fairness →','Try the dashboard →'][index]);
+}
+window.addEventListener('hashchange',()=>{show();document.querySelector('h1').focus({preventScroll:true});window.scrollTo(0,0)});
+show();
+</script>
+</body></html>

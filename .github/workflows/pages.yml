@@ -18,7 +18,7 @@ jobs:
           python-version: '3.13'
       - name: Verify reports and build dashboard
         run: |
-          python -m unittest test_backtest test_audit
+          python -m unittest test_backtest test_audit test_tour
           node --check explorer.js
           node --check workspace.js
           python build.py --static
