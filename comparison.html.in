@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Queue · Model comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#17283e;font:16px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1120px;margin:auto;padding:0 28px}header{background:#13253c;color:white}
+header>div,header strong,.line,.legend,.brand{display:flex;align-items:center;gap:12px}
+header>div,.line{justify-content:space-between;flex-wrap:wrap}header>div{min-height:68px}header strong{font-size:20px;letter-spacing:-.5px}header span{color:#b0ccdf;font-size:14px}
+main{padding-top:32px;padding-bottom:26px}h1,h2,p{margin:0}h1{font-size:clamp(28px,3.8vw,38px);line-height:1.2;letter-spacing:-1.2px}h2{font-size:18px;letter-spacing:-.3px}
+p,small,summary{color:#50627a}p{margin-top:7px}.badge{background:#e4ebf4;padding:6px 13px;border-radius:8px;font-size:14px;font-weight:600}
+.panel,.bottom{display:grid;gap:18px;margin-top:20px}.panel{grid-template-columns:1.1fr 1fr 1fr}.bottom{grid-template-columns:1.22fr 1fr}
+section{border:1px solid #dbe1e9;border-radius:16px;background:white;padding:22px 24px;min-width:0}
+.budget{background:#1c3554;color:white;border-color:#1c3554}.budget small{color:#cedced}
+output{font-size:30px;line-height:1;letter-spacing:-1px;color:#82f1cf;font-weight:650}
+input{width:100%;accent-color:#72e7c4;cursor:pointer;margin:22px 0 0}input:focus-visible{outline:3px solid #8fbafa;outline-offset:2px}
+.ends{font-size:13px;color:#ccdaef}.slots{font-size:21px;display:block;margin:16px 0 0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#147f70}.blue{background:#5167c9}.brand{font-weight:650;gap:8px}
+.big{font-size:40px;font-weight:650;letter-spacing:-1.3px;margin-right:6px}.score{font-size:14px;color:#536278}.score b{color:#182a42}
+.metric{display:flex;gap:24px;border-top:1px solid #e7ebf1;padding-top:10px}.metric b{display:block;font-size:20px;letter-spacing:-.6px}.teal{color:#056e62}.indigo{color:#394eb0}
+.note{margin:15px 0 0;padding:13px 18px;background:#def3eb;color:#164d44;border-radius:10px;font-size:15px}
+.legend{gap:18px;color:#546780;font-size:13px;margin:9px 0 2px}.legend .brand{font-weight:500}.plot{display:block;width:100%;height:205px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}th,td{text-align:right;padding:9px 0;border-bottom:1px solid #e9edf3}th{font-weight:600;color:#455970}th:first-child,td:first-child{text-align:left}tr:last-child td{border:0}
+details{margin:18px 0;font-size:14px}summary{font-weight:600;cursor:pointer}a{color:#24618a}footer{font-size:13px;color:#5b6e87}
+@media(max-width:940px){.panel{grid-template-columns:1fr 1fr}.budget{grid-column:1/-1}.bottom{grid-template-columns:1fr}.slots{margin-top:4px}.budget input{margin-top:12px}}
+@media(max-width:560px){main,header>div{padding-left:14px;padding-right:14px}header span{font-size:12px}header strong{font-size:17px}main{padding-top:24px}.panel,.bottom{gap:10px;margin-top:14px}section{padding:16px 13px}.brand{font-size:13px;gap:5px}.big{display:block;font-size:33px}.score{font-size:12px}.metric{display:grid;gap:2px;margin-top:9px}.metric b{font-size:17px}.metric small{font-size:12px}.plot{height:175px}table{font-size:12px}.legend{gap:10px}.legend .brand{font-size:12px}.badge{font-size:12px}.note{font-size:14px}}
+</style>
+<header><div><strong><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#82f1cf"/><path d="M7 9h16M7 15h12M7 21h8" stroke="#152339" stroke-width="3" stroke-linecap="round"/></svg>Review Queue</strong><span>BAF Base · Synthetic data</span></div></header>
+<main>
+<a href="index.html#cases" style="display:inline-block;margin-bottom:14px">Case explorer</a>
+<div class="line"><h1>Which model catches more fraud?</h1><span class="badge">Validation · Month 6</span></div>
+<p id="cohort"></p>
+<div class="panel">
+<section class="budget">
+<div class="line"><label for="capacity"><b>Review capacity</b></label><output for="capacity" id="pct"></output></div>
+<input id="capacity" type="range" min="50" max="500" step="50" value="100">
+<div class="line ends"><span>0.5%</span><span>5%</span></div>
+<strong class="slots" id="slots"></strong><small id="random"></small>
+</section>
+<section id="lightgbm"></section>
+<section id="logistic"></section>
+</div>
+<div class="note" id="delta" role="status"></div>
+<div class="bottom">
+<section>
+<h2>Fraud cases caught by review capacity</h2>
+<div class="legend"><span class="brand"><i class="dot"></i>LightGBM</span><span class="brand"><i class="dot blue"></i>Logistic regression</span></div>
+<svg class="plot" id="chart" role="img" aria-label="Fraud cases caught at ten review capacities. Full data in the table below."></svg>
+</section>
+<section>
+<h2 id="outcomes">Review outcomes</h2>
+<table><thead><tr><th>Applications</th><th>LightGBM</th><th>Logistic</th></tr></thead><tbody id="ledger"></tbody></table>
+<small>Each model ranks the same applications. Only the highest scores enter its queue.</small>
+</section>
+</div>
+<details><summary>All ten budgets and model metrics</summary>
+<p>Recall is the share of all fraud cases caught. Precision is the share of reviews that find fraud. Average precision summarizes the ranking across thresholds. A lower Brier score means smaller squared probability errors.</p>
+<table><thead><tr><th>Metric</th><th>LightGBM</th><th>Logistic</th></tr></thead><tbody id="metrics"></tbody></table>
+<table><thead><tr><th>Capacity</th><th>Reviews</th><th>LightGBM caught</th><th>Logistic caught</th></tr></thead><tbody id="curve"></tbody></table>
+</details>
+<details><summary>How the models were trained</summary>
+<p>Initial training used months 0–3. Month 4 selected settings by average precision. Both models were refit through month 4 on 675,666 applications. Month 5 was used for probability calibration. This page replays month 6 from stored counts. Open the model comparison in the main dashboard for the fixed month 7 test results.</p>
+<p>Age, income and employment status are excluded from scoring. Other features can still reflect group differences. These synthetic results do not establish fairness or performance in real banking.</p>
+<p>Source and adaptation credit goes to Sérgio Jesus et al., <a href="https://arxiv.org/abs/2211.13358">Turning the Tables</a>, NeurIPS 2022. This analysis derives aggregate results from <a href="https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022">BAF Base v2</a> under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
+</details>
+<footer>Offline model comparison · <a href="example.html">Try the 1,000-case teaching example</a> · <a href="results/validation.json">View results data</a></footer>
+</main>
+<script>
+const report=/*REPORT*/;
+const el=id=>document.getElementById(id);
+const num=x=>x.toLocaleString('en-US');
+const pct=x=>Number((100*x).toFixed(2))+'%';
+const a=report.models.lightgbm,b=report.models.logistic;
+const keys=Object.keys(a.curve).map(Number);
+const row=(...cells)=>'<tr>'+cells.map(cell=>'<td>'+cell+'</td>').join('')+'</tr>';
+el('cohort').textContent=num(report.n)+' applications · '+num(report.positives)+' fraud cases ('+pct(report.positives/report.n)+'). Move the slider to change the size of both queues.';
+el('metrics').innerHTML=[['Average precision','average_precision'],['Brier before calibration','brier_before'],['Brier after calibration','brier']].map(([name,k])=>row(name,a[k].toFixed(6),b[k].toFixed(6))).join('');
+el('curve').innerHTML=keys.map(k=>row(pct(k/10000),num(a.curve[k].k),a.curve[k].tp,b.curve[k].tp)).join('');
+function draw(){
+ const svg=el('chart'),w=svg.clientWidth,h=svg.clientHeight;
+ const x=k=>35+(k-50)*(w-55)/450, y=n=>h-29-n*(h-46)/800;
+ const selected=Number(el('capacity').value);
+ let html='';
+ for(const v of [0,200,400,600,800]){
+  html+='<path d="M35 '+y(v)+'H'+(w-20)+'" stroke="#e2e8ef"/><text x="28" y="'+(y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ }
+ for(const k of keys){
+  if(w<420 && k%100!==0)continue;
+  html+='<text x="'+x(k)+'" y="'+(h-6)+'" text-anchor="middle">'+pct(k/10000)+'</text>';
+ }
+ html+='<path d="M'+x(selected)+' 12V'+(h-29)+'" stroke="#7c8da1" stroke-dasharray="4 3"/>';
+ for(const [model,color] of [[b,'#5167c9'],[a,'#147f70']]){
+  html+='<polyline fill="none" stroke="'+color+'" stroke-width="2.6" points="'+keys.map(k=>x(k)+','+y(model.curve[k].tp)).join(' ')+'"/>';
+  for(const k of keys)html+='<circle fill="'+color+'" stroke="white" stroke-width="1.3" cx="'+x(k)+'" cy="'+y(model.curve[k].tp)+'" r="'+(selected===k?5:3)+'"/>';
+ }
+ svg.innerHTML='<g font-size="11" fill="#55687f">'+html+'</g>';
+}
+function render(){
+ const k=Number(el('capacity').value),l=a.curve[k],r=b.curve[k];
+ el('pct').textContent=pct(k/10000);
+ el('capacity').setAttribute('aria-valuetext',pct(k/10000)+' of applications');
+ el('slots').textContent=num(l.k)+' reviews per model';
+ el('random').textContent='Random review would catch about '+Math.round(l.k*report.positives/report.n)+' cases on average.';
+ for(const [id,name,d] of [['lightgbm','LightGBM',l],['logistic','Logistic regression',r]]){
+  el(id).innerHTML='<h2 class="brand"><i class="dot '+(d===l?'':'blue')+'"></i>'+name+'</h2><div class="score"><b class="big">'+d.tp+'</b> fraud cases caught</div><div class="metric"><div><small>Recall</small><b class="'+(d===l?'teal':'indigo')+'">'+pct(d.recall)+'</b></div><div><small>Precision</small><b>'+pct(d.precision)+'</b></div></div>';
+ }
+ const diff=Math.abs(l.tp-r.tp);
+ el('delta').textContent='At '+pct(k/10000)+' capacity, '+(diff?(l.tp>r.tp?'LightGBM':'logistic regression')+' catches '+diff+' more fraud cases and raises '+diff+' fewer false alarms.':'both models catch the same number of cases.')+' Both queues require '+num(l.k)+' reviews.';
+ el('ledger').innerHTML=[['Fraud caught','tp'],['False alarms','fp'],['Fraud missed','fn'],['Legitimate, unreviewed','tn']].map(([name,key])=>row(name,num(l[key]),num(r[key]))).join('');
+ draw();
+}
+el('capacity').addEventListener('input',render);
+window.addEventListener('resize',draw);
+render();
+</script>
+</html>
