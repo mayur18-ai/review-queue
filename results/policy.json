@@ -1,0 +1,24 @@
+{
+  "validation_sha256": "d2edb01fc2c4d14560f1ead46f4b172bde5c756d6c412acac48bc43f91bac79d",
+  "csv_sha256": "7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809",
+  "artifacts": {
+    "logistic": "b65275c668f171e939bfbd0410e0958df691239a67b129188a2036e2f1f018af",
+    "lightgbm": "db480fb87b42ef564b1f4af755f127edcf028c80d717d968a6a917d371399aae"
+  },
+  "primary": "lightgbm",
+  "comparator": "logistic",
+  "holdout": 7,
+  "budget_bps": 100,
+  "order": "Descending calibrated score, then ascending source row ID",
+  "primary_metric": "Recall at 1% review capacity",
+  "age_bins": [
+    0,
+    30,
+    50,
+    70
+  ],
+  "min_negatives": 100,
+  "min_positives": 50,
+  "interval": "Wilson 95%, descriptive",
+  "scope": "Apply one global budget per model, no decisions by age. Report aggregate metrics only. No retuning."
+}

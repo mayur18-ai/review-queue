@@ -1,0 +1,300 @@
+{
+  "dataset": "BAF Base v2",
+  "csv_sha256": "7bf10a37ce07e72e14c1b09e5efee3d27261baff4facc7da767b0474dcf9b809",
+  "counts": [
+    {
+      "month": 0,
+      "n": 132440,
+      "positives": 1500
+    },
+    {
+      "month": 1,
+      "n": 127620,
+      "positives": 1198
+    },
+    {
+      "month": 2,
+      "n": 136979,
+      "positives": 1198
+    },
+    {
+      "month": 3,
+      "n": 150936,
+      "positives": 1392
+    },
+    {
+      "month": 4,
+      "n": 127691,
+      "positives": 1452
+    },
+    {
+      "month": 5,
+      "n": 119323,
+      "positives": 1411
+    },
+    {
+      "month": 6,
+      "n": 108168,
+      "positives": 1450
+    }
+  ],
+  "features": [
+    "prev_address_months_count",
+    "current_address_months_count",
+    "bank_months_count",
+    "session_length_in_minutes",
+    "device_distinct_emails_8w",
+    "intended_balcon_amount",
+    "name_email_similarity",
+    "days_since_request",
+    "zip_count_4w",
+    "velocity_6h",
+    "velocity_24h",
+    "velocity_4w",
+    "bank_branch_count_8w",
+    "date_of_birth_distinct_emails_4w",
+    "email_is_free",
+    "phone_home_valid",
+    "phone_mobile_valid",
+    "has_other_cards",
+    "foreign_request",
+    "keep_alive_session",
+    "payment_type",
+    "housing_status",
+    "source",
+    "device_os"
+  ],
+  "tuning": {
+    "logistic": [
+      {
+        "value": 0.001,
+        "average_precision": 0.1182038686672986
+      },
+      {
+        "value": 0.1,
+        "average_precision": 0.12188871509700511
+      }
+    ],
+    "lightgbm": [
+      {
+        "value": 100,
+        "average_precision": 0.13076374816400882
+      },
+      {
+        "value": 220,
+        "average_precision": 0.13154116972324317
+      }
+    ]
+  },
+  "selected": {
+    "logistic": 0.1,
+    "lightgbm": 220
+  },
+  "fit_rows": 675666,
+  "calibration_rows": 119323,
+  "validation_month": 6,
+  "n": 108168,
+  "positives": 1450,
+  "models": {
+    "logistic": {
+      "model_sha256": "b65275c668f171e939bfbd0410e0958df691239a67b129188a2036e2f1f018af",
+      "average_precision": 0.12893084464602123,
+      "brier_before": 0.012479230275819306,
+      "brier": 0.012351299671325536,
+      "curve": {
+        "50": {
+          "k": 540,
+          "tp": 149,
+          "fp": 391,
+          "fn": 1301,
+          "tn": 106327,
+          "precision": 0.2759259259259259,
+          "recall": 0.10275862068965518
+        },
+        "100": {
+          "k": 1081,
+          "tp": 235,
+          "fp": 846,
+          "fn": 1215,
+          "tn": 105872,
+          "precision": 0.21739130434782608,
+          "recall": 0.16206896551724137
+        },
+        "150": {
+          "k": 1622,
+          "tp": 303,
+          "fp": 1319,
+          "fn": 1147,
+          "tn": 105399,
+          "precision": 0.18680641183723798,
+          "recall": 0.20896551724137932
+        },
+        "200": {
+          "k": 2163,
+          "tp": 381,
+          "fp": 1782,
+          "fn": 1069,
+          "tn": 104936,
+          "precision": 0.17614424410540916,
+          "recall": 0.26275862068965516
+        },
+        "250": {
+          "k": 2704,
+          "tp": 443,
+          "fp": 2261,
+          "fn": 1007,
+          "tn": 104457,
+          "precision": 0.16383136094674555,
+          "recall": 0.30551724137931036
+        },
+        "300": {
+          "k": 3245,
+          "tp": 486,
+          "fp": 2759,
+          "fn": 964,
+          "tn": 103959,
+          "precision": 0.149768875192604,
+          "recall": 0.3351724137931035
+        },
+        "350": {
+          "k": 3785,
+          "tp": 532,
+          "fp": 3253,
+          "fn": 918,
+          "tn": 103465,
+          "precision": 0.140554821664465,
+          "recall": 0.36689655172413793
+        },
+        "400": {
+          "k": 4326,
+          "tp": 565,
+          "fp": 3761,
+          "fn": 885,
+          "tn": 102957,
+          "precision": 0.13060564031437819,
+          "recall": 0.3896551724137931
+        },
+        "450": {
+          "k": 4867,
+          "tp": 600,
+          "fp": 4267,
+          "fn": 850,
+          "tn": 102451,
+          "precision": 0.12327922745017464,
+          "recall": 0.41379310344827586
+        },
+        "500": {
+          "k": 5408,
+          "tp": 629,
+          "fp": 4779,
+          "fn": 821,
+          "tn": 101939,
+          "precision": 0.11630917159763314,
+          "recall": 0.4337931034482759
+        }
+      }
+    },
+    "lightgbm": {
+      "model_sha256": "db480fb87b42ef564b1f4af755f127edcf028c80d717d968a6a917d371399aae",
+      "average_precision": 0.14080728786149863,
+      "brier_before": 0.012290643061405171,
+      "brier": 0.012350932217296167,
+      "curve": {
+        "50": {
+          "k": 540,
+          "tp": 157,
+          "fp": 383,
+          "fn": 1293,
+          "tn": 106335,
+          "precision": 0.29074074074074074,
+          "recall": 0.10827586206896551
+        },
+        "100": {
+          "k": 1081,
+          "tp": 260,
+          "fp": 821,
+          "fn": 1190,
+          "tn": 105897,
+          "precision": 0.24051803885291398,
+          "recall": 0.1793103448275862
+        },
+        "150": {
+          "k": 1622,
+          "tp": 344,
+          "fp": 1278,
+          "fn": 1106,
+          "tn": 105440,
+          "precision": 0.2120838471023428,
+          "recall": 0.23724137931034484
+        },
+        "200": {
+          "k": 2163,
+          "tp": 408,
+          "fp": 1755,
+          "fn": 1042,
+          "tn": 104963,
+          "precision": 0.18862690707350901,
+          "recall": 0.2813793103448276
+        },
+        "250": {
+          "k": 2704,
+          "tp": 457,
+          "fp": 2247,
+          "fn": 993,
+          "tn": 104471,
+          "precision": 0.16900887573964496,
+          "recall": 0.31517241379310346
+        },
+        "300": {
+          "k": 3245,
+          "tp": 499,
+          "fp": 2746,
+          "fn": 951,
+          "tn": 103972,
+          "precision": 0.15377503852080124,
+          "recall": 0.34413793103448276
+        },
+        "350": {
+          "k": 3785,
+          "tp": 543,
+          "fp": 3242,
+          "fn": 907,
+          "tn": 103476,
+          "precision": 0.14346103038309116,
+          "recall": 0.37448275862068964
+        },
+        "400": {
+          "k": 4326,
+          "tp": 593,
+          "fp": 3733,
+          "fn": 857,
+          "tn": 102985,
+          "precision": 0.1370781322237633,
+          "recall": 0.4089655172413793
+        },
+        "450": {
+          "k": 4867,
+          "tp": 628,
+          "fp": 4239,
+          "fn": 822,
+          "tn": 102479,
+          "precision": 0.12903225806451613,
+          "recall": 0.43310344827586206
+        },
+        "500": {
+          "k": 5408,
+          "tp": 653,
+          "fp": 4755,
+          "fn": 797,
+          "tn": 101963,
+          "precision": 0.12074704142011834,
+          "recall": 0.4503448275862069
+        }
+      }
+    }
+  },
+  "budget_bps": 100,
+  "holdout_month": 7,
+  "scores_sha256": "8f73d20bff7fe83f7c404a97efae6701e5a4fd85f7dae7dfca2c835328ffc4a1",
+  "preferred_at_1pct": "lightgbm"
+}
