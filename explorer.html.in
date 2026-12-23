@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Queue · Fraud overview</title>
+<style>/*STYLE*/</style>
+<body>
+<aside id="rail">
+ <a class="logo" href="#overview"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#85efd3"/><path d="M8 10h18M8 17h13M8 24h8" stroke="#152339" stroke-width="3.4" stroke-linecap="round"/></svg>Review Queue</a>
+ <span class="eyebrow">Workspace</span>
+ <nav id="pages">
+  <a href="#overview" data-icon="grid">Overview</a>
+  <a href="#cases" data-icon="cases">Case explorer</a>
+  <a href="#models" data-icon="chart">Model comparison</a>
+  <a href="#audit" data-icon="scale">Fairness audit</a>
+ </nav>
+ <div class="railInfo">
+  <span class="eyebrow">Resources</span>
+  <a href="example.html" data-icon="book">Learning lab</a>
+  <a href="https://github.com/mayur18-ai/review-queue" data-icon="code" target="_blank" rel="noopener">Source code</a>
+ </div>
+ <div id="mesh" aria-hidden="true"></div>
+ <div class="railEnd">
+  <button id="guide" data-icon="help">How it works</button>
+  <div class="dataset"><span data-icon="db"></span><div><b>BAF Base v2</b><small>Synthetic data</small></div></div>
+ </div>
+</aside>
+<main class="wrap">
+ <div class="pageTitle">
+  <div><h1 id="heading">Fraud overview</h1><p id="subtitle"></p></div>
+  <div class="tools"><span id="period" data-icon="calendar"></span><button id="download" data-icon="download">Export CSV</button><button id="info" aria-label="How it works" data-icon="help"></button></div>
+ </div>
+ <div id="analytics"></div>
+ <div id="explorer" hidden>
+ <div class="intro">
+  <div><a class="labLink" href="example.html">Try the guided example</a></div>
+  <div class="switch" id="models" role="group" aria-label="Ranking model">
+   <button data-model="lightgbm" aria-pressed="true">LightGBM</button><button data-model="logistic" aria-pressed="false">Logistic regression</button>
+  </div>
+ </div>
+ <div id="loading" role="status">Loading explanations for 108,168 applications…</div>
+ <div id="app" hidden>
+ <section class="strip card" aria-label="Review budget and performance">
+  <div class="slider">
+   <div class="line"><label for="capacity">Review capacity</label><output id="pct" for="capacity">1%</output></div>
+   <input type="range" id="capacity" min="50" max="500" step="50" value="100" aria-label="Review capacity">
+   <div class="line ends"><span>0.5%</span><span>5%</span></div>
+  </div>
+  <div class="stat"><span>Reviewed</span><strong id="reviewed"></strong><small>of 108,168 applications</small></div>
+  <div class="stat"><span>Fraud caught</span><strong id="caught" class="green"></strong><small id="recall"></small></div>
+  <div class="stat"><span>False alarms</span><strong id="false"></strong><small id="precision"></small></div>
+  <div class="stat"><span>Fraud missed</span><strong id="missed"></strong><small>outside the queue</small></div>
+ </section>
+ <div class="workspace">
+  <section class="card list" aria-label="Ranked applications">
+   <div class="listHead">
+    <div class="line"><h2>Applications <span class="count" id="count"></span></h2><button class="textBtn" id="cutoff">Jump to cutoff</button></div>
+    <div class="filters">
+     <label class="find"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="m12 12 5 5"/></svg><input id="find" type="search" inputmode="numeric" placeholder="Case ID" aria-label="Search all cases by ID"></label>
+     <select id="filter" aria-label="Filter applications">
+      <option value="review">In queue</option><option value="caught">Caught fraud</option><option value="false">False alarms</option>
+      <option value="missed">Missed fraud</option><option value="disagree">Models disagree</option><option value="all">All applications</option>
+     </select>
+    </div>
+   </div>
+   <div class="cols" aria-hidden="true"><span>Rank</span><span>Case ID</span><span>Risk</span><span>Outcome</span></div>
+   <div id="rows"></div>
+   <div class="paging line"><button id="prev" aria-label="Previous page">Prev</button><span id="page"></span><button id="next" aria-label="Next page">Next</button></div>
+   <div class="listFoot"><button class="textBtn" id="locate">Locate selected case</button><button class="textBtn" id="reset">Reset view</button></div>
+  </section>
+  <section class="card detail" id="detail" tabindex="-1" aria-label="Selected application">
+   <div class="line selected">
+    <div class="caseLabel"><h2 id="case"></h2><span class="badge" id="outcome"></span></div>
+    <button id="back" class="textBtn">Applications</button>
+    <span class="position" id="position"></span>
+   </div>
+   <div class="caseStats">
+    <div><small>Predicted risk</small><b id="risk"></b></div>
+    <div><small>Review cutoff</small><b id="threshold"></b></div>
+    <div><small id="otherName"></small><button class="textBtn" id="other"></button></div>
+   </div>
+   <p id="verdict" role="status"></p>
+   <div class="line drivers">
+    <h3 id="chartTitle">What moved this score?</h3>
+    <div class="switch" role="group" aria-label="Explanation scope"><button id="local" aria-pressed="true">This case</button><button id="global" aria-pressed="false">All cases</button></div>
+   </div>
+   <p id="takeaway"></p>
+   <div class="line legend"><span id="method"></span><span id="key"><i class="up"></i>Raises risk <i class="down"></i>Lowers risk</span></div>
+   <div id="bars"></div>
+   <div class="line barFoot"><button id="more" class="textBtn" aria-expanded="false">Show all 24 features</button><button class="textBtn" id="mathBtn">How to read this</button></div>
+   <details id="math"><summary>Check the score calculation</summary><p id="formula"></p><p id="formulaNote"></p></details>
+  </section>
+ </div>
+ </div>
+ </div>
+ <footer>BAF Base v2 · Synthetic data · <a href="https://github.com/feedzai/bank-account-fraud">Sérgio Jesus et al., NeurIPS 2022</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> · <a href="example.html">Learning lab</a></footer>
+</main>
+<dialog id="help" aria-labelledby="helpTitle">
+ <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+ <h2 id="helpTitle">How Review Queue works</h2>
+ <p>Explore the model on validation month 6. The comparison and audit pages also report the final month 7 test. Its review budget was locked before scoring. Changes to the slider only affect month 6.</p>
+ <h3>1. Decide how much to review</h3>
+ <p>The model ranks all 108,168 synthetic applications in month 6. At 1%, the team reviews the first 1,081. The lowest score in that queue is the cutoff. Ties use the original row ID. Move the slider to change the cutoff. Individual scores stay fixed.</p>
+ <h3>2. Check the outcome</h3>
+ <p>The fraud label is revealed after ranking. A legitimate case in the queue is a false alarm. Fraud outside it is a miss. “Models disagree” finds applications included by just one model at the current budget. Search checks every case ID.</p>
+ <h3>3. Understand the bars</h3>
+ <p>Read the number next to a feature as the input value. The bar shows how strongly the feature pushed the prediction up or down from this model’s starting score. Larger absolute values mean more influence. A value of +1 multiplies the odds by about 2.72. It does not add one percentage point.</p>
+ <p>The short view shows up to four leading increases and two leading decreases, filling spare places with the remaining direction. Select “Show all 24 features” for the full breakdown. Bar lengths are relative to the strongest feature in the current chart.</p>
+ <p>LightGBM uses TreeSHAP contributions. Logistic regression uses each coefficient times the difference from the training average. Calibration is included. Encoded categories and missing-value indicators are grouped with their original fields. “Missing” means the value was imputed. Opaque category codes are left as supplied.</p>
+ <p>“All cases” ranks features by average absolute contribution over the full month, independent of the filters and capacity. Contributions describe the model’s behavior and cannot establish causation, wrongdoing or fairness. This project is for research and learning only.</p>
+ <form method="dialog"><button class="done">Got it</button></form>
+</dialog>
+<script>const report=/*REPORT*/, finalReport=/*FINAL*/, samples=/*SAMPLES*/;</script>
+<script type="application/json" id="payload">/*PAYLOAD*/</script>
+<script>/*APP*/</script>
+</body></html>

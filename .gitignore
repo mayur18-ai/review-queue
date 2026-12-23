@@ -5,3 +5,7 @@ data/
 artifacts/
 *.download
 *.joblib
+dist/
+index.html
+comparison.html
+example.html

@@ -3,3 +3,4 @@
 *.png binary
 *.gz binary
 *.json -text
+*.bin binary

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review Queue · Capacity simulator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#17253b;font:16px/1.55 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{max-width:1080px;margin:auto;padding:0 28px}header{background:#152339;color:white}
+header>div,header strong,.line,.legend,.tabs{display:flex;align-items:center;gap:12px}header>div,.line{justify-content:space-between;flex-wrap:wrap}
+header>div{height:72px}header strong{font-size:20px;letter-spacing:-.6px}header span{font-size:13px;color:#aff2df}
+main{padding-top:36px;padding-bottom:34px}h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,42px);line-height:1.2;letter-spacing:-1.5px}h2{font-size:19px;letter-spacing:-.4px}
+p,small,summary{color:#516076}p{margin-top:8px}.intro{margin-bottom:26px}.tabs{gap:3px;background:#e6ebf1;border-radius:11px;padding:4px}
+button{cursor:pointer;background:none;border:0;border-radius:8px;padding:10px 17px;color:#435570;font:600 14px "Segoe UI",sans-serif}
+button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #10254222;color:#16263e}button:focus-visible,input:focus-visible{outline:3px solid #4974cb;outline-offset:3px}
+section{border:1px solid #dce2ea;border-radius:16px;background:white;overflow:hidden;margin-top:18px}
+.panel{display:grid;grid-template-columns:38% 62%}.panel>div,section.plot{padding:26px 30px}
+.panel>div:first-child{background:#203452;color:white}.panel small{display:block}.panel>div:first-child small{color:#c8d6ed}
+output{font-size:35px;line-height:1.1;letter-spacing:-1px;color:#82f1cf;font-weight:650}
+input{width:100%;accent-color:#72e7c4;cursor:pointer;margin:20px 0 0}.ends{font-size:13px;color:#ccdaef}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.stats strong{display:block;font-size:34px;line-height:1.2;letter-spacing:-1px;margin:3px 0}
+.stats b{font-size:15px}.found{color:#067962}.missed{color:#b44822}
+#explain{grid-column:1/-1;border-top:1px solid #e0e6ef;padding-top:12px;font-size:15px;margin:0;color:#31455d}
+.legend{flex-wrap:wrap;font-size:14px;color:#42516b}.legend i{display:inline-block;height:11px;width:11px;border-radius:3px;margin-right:6px}
+.hit{background:#087f6a}.miss{background:#e7784d}.false{background:#93a8c6}.other{background:#e9edf3}
+#grid{display:grid;grid-template-columns:repeat(25,1fr);gap:6px;margin:22px 0 12px}
+#grid span{display:grid;place-items:center;aspect-ratio:1;border-radius:5px;font-weight:600;font-size:13px;color:#2d405c}
+#grid .hit{color:white}#grid .miss{color:#471d0c}#grid .cut{outline:2px solid #17253b;outline-offset:1px}
+.plot p{font-size:14px}details{margin-top:18px;font-size:14px}summary{cursor:pointer;font-weight:600}details p{max-width:85ch}
+@media(max-width:860px){.panel{grid-template-columns:1fr}#grid{grid-template-columns:repeat(10,1fr)}.intro{gap:18px}main{padding-top:24px}.panel>div,section.plot{padding:21px}}
+@media(max-width:550px){main,header>div{padding-left:15px;padding-right:15px}header strong{font-size:17px}header span{font-size:12px}.stats{gap:12px}.stats small{font-size:12px}#grid{gap:4px}#grid span{font-size:11px}.legend{gap:8px 14px;font-size:13px}h2{font-size:17px}.panel>div,section.plot{padding:17px}}
+</style>
+<header><div><strong><svg width="29" height="29" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#82f1cf"/><path d="M7 9h16M7 15h12M7 21h8" stroke="#152339" stroke-width="3" stroke-linecap="round"/></svg>Review Queue</strong><span>Synthetic data · Offline</span></div></header>
+<main>
+<a href="index.html#overview" style="display:inline-block;margin-bottom:16px;color:#305cb2">Back to Review Queue</a>
+<div class="line intro"><div><h1>How much can we catch?</h1>
+<p>Choose how many of 1,000 applications a team can review for fraud.</p></div>
+<div class="tabs" role="group" aria-label="Example month"><button aria-pressed="true" data-month="1">Month 1</button><button aria-pressed="false" data-month="2">Month 2</button></div></div>
+<section class="panel">
+<div>
+<div class="line"><label for="capacity"><b>Review capacity</b></label><output for="capacity" id="pct"></output></div>
+<input id="capacity" type="range" min="50" max="500" step="50" value="100">
+<div class="line ends"><span>0.5%</span><span>5%</span></div>
+<h2 style="margin:17px 0 3px" id="slots"></h2>
+<small id="baseline"></small>
+</div>
+<div class="stats" aria-live="polite" aria-atomic="true">
+<div><b>Recall</b><strong class="found" id="recall"></strong><small id="recallText"></small></div>
+<div><b>Precision</b><strong id="precision"></strong><small id="precisionText"></small></div>
+<p id="explain"></p>
+</div>
+</section>
+<section class="plot">
+<div class="line"><h2>First 50 applications</h2><div class="legend"><span><i class="hit"></i>Caught</span><span><i class="false"></i>False alarm</span><span><i class="miss"></i>Missed</span><span><i class="other"></i>Other</span></div></div>
+<p>Ranked from highest to lowest risk. The outline marks the last application reviewed.</p>
+<div id="grid" aria-hidden="true"></div>
+<p id="outside"></p>
+</section>
+<details><summary>How this simulation works</summary>
+<p>Each month has 1,000 invented applications. The risk order and fraud labels are handpicked to illustrate the trade-off. No model has been trained. These examples cannot measure real-world fraud detection.</p>
+<p>Review starts at rank 1. SQL calculates the number of review slots by rounding down the capacity times the number of applications. Recall divides fraud cases caught by all fraud cases. Precision divides fraud cases caught by all reviewed applications.</p>
+<p id="ledger"></p>
+</details>
+</main>
+<script>
+const months=/*SNAPSHOT*/;
+const el=id=>document.getElementById(id);
+const percent=x=>x==null?'—':Number((x*100).toFixed(1))+'%';
+let month=1;
+function render(){
+  const {curve,rows}=months[month], budget=Number(el('capacity').value), d=curve[budget];
+  const label=percent(budget/10000);
+  el('pct').textContent=label;
+  el('capacity').setAttribute('aria-valuetext',label+' of applications');
+  el('slots').textContent=d.k+' of 1,000 reviewed';
+  el('baseline').textContent=d.positives+' cases of fraud in this month ('+percent(d.base_rate)+')';
+  el('recall').textContent=percent(d.recall);
+  el('precision').textContent=percent(d.precision);
+  el('recallText').textContent=d.tp+' of '+d.positives+' fraud cases caught';
+  el('precisionText').textContent=d.tp+' of '+d.k+' reviews find fraud';
+  const next=curve[budget+50];
+  el('explain').textContent=d.fn+' fraud cases missed · '+d.fp+' false alarms. '+(next?
+    'Five more reviews would catch '+(next.tp-d.tp)+' additional fraud '+(next.tp-d.tp===1?'case':'cases')+'.':
+    'Try a smaller budget to see where the extra reviews helped.');
+  const cells=rows.slice(0,50).map(([id,positive],i)=>{
+    const state=i<d.k?(positive?'hit':'false'):(positive?'miss':'other');
+    const cell=document.createElement('span');
+    cell.className=state+(i+1===d.k?' cut':'');
+    cell.textContent=i+1;
+    cell.title='Case '+id+' · '+(positive?'Fraud':'Legitimate')+' · '+(i<d.k?'Reviewed':'Outside queue');
+    return cell;
+  });
+  el('grid').replaceChildren(...cells);
+  const beyond=rows.slice(50).reduce((n,row)=>n+row[1],0);
+  el('outside').textContent='The remaining 950 applications include '+beyond+' more fraud '+(beyond===1?'case':'cases')+'. All 1,000 count toward the totals above.';
+  el('ledger').textContent='Month '+month+' at '+label+' — '+d.tp+' true positives, '+d.fp+' false positives, '+d.fn+' false negatives and '+d.tn+' true negatives.';
+}
+el('capacity').addEventListener('input',render);
+document.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+  month=Number(button.dataset.month);
+  document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  render();
+});
+render();
+</script>
+</html>
